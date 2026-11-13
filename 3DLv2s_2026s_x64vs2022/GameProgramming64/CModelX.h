@@ -3,13 +3,28 @@
 #define CMODELX_H
 #include <vector>
 #include "CMatrix.h"
+#include "CVector.h"
 
 #define MODEL_FILE "res\\sample.blend.x"
 
 #define SAFE_DELETE_ARRAY(a){if(a)delete[]a;a=nullptr;}
 
+class CMesh;
 class CModelX;
 class CModelXFrame;
+
+class CMesh {
+public:
+	//コンストラクタ
+	CMesh();
+	//デストラクタ
+	~CMesh();
+	//読み込み処理
+	void Init(CModelX* model);
+private:
+	int mVertexNum;	//頂点数
+	CVector* mpVertex;	//頂点データ
+};
 
 class CModelXFrame {
 	friend CModelX;
@@ -17,6 +32,7 @@ public:
 	CModelXFrame(CModelX* model);
 	~CModelXFrame();
 private:
+	CMesh* mpMesh;
 	std::vector<CModelXFrame*> mChild;
 	CMatrix mTransformMatrix;
 	char* mpName;
@@ -26,6 +42,7 @@ private:
 class CModelX {
 	friend CModelXFrame;
 public:
+	char* Token();
 	void SkipNode();
 	char* GetToken();
 	CModelX();

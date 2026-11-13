@@ -5,6 +5,51 @@
 #include <cstdio>
 #include <ctype.h>
 
+void CMesh::Init(CModelX* model)
+{
+	model->GetToken();
+
+	if (!strchr(model->Token(), '{')) {
+		model->GetToken();  //{
+	}
+
+	mVertexNum = atoi(model->GetToken());
+
+	mpVertex = new CVector[mVertexNum];
+
+	for (int i = 0; i < mVertexNum; i++) {
+		mpVertex[i].X(atof(model->GetToken()));
+		mpVertex[i].Y(atof(model->GetToken()));
+		mpVertex[i].Z(atof(model->GetToken()));
+	}
+#ifdef _DEBUG
+	printf("VertexNum:%d\n", mVertexNum);
+
+	for (int i = 0; i < mVertexNum; i++) {
+		printf("%f %f %f\n",
+			mpVertex[i].X(),
+			mpVertex[i].Y(),
+			mpVertex[i].Z());
+	}
+#endif
+}
+
+CMesh::~CMesh()
+{
+	SAFE_DELETE_ARRAY(mpVertex);
+}
+
+CMesh::CMesh()
+	: mVertexNum(0)
+	, mpVertex(nullptr)
+{
+}
+
+char* CModelX::Token()
+{
+	return mToken;
+}
+
 bool CModelX::IsDelimiter(char c)
 {
 	if (isspace(c) != 0)
@@ -78,6 +123,9 @@ CModelXFrame::~CModelXFrame()
 	}
 	//–¼‘O‚ÌƒGƒŠƒA‚ð‰ð•ú‚·‚é
 	SAFE_DELETE_ARRAY(mpName);
+	if (mpMesh != nullptr) {
+		delete mpMesh;
+	}
 }
 
 CModelX::~CModelX()
@@ -104,6 +152,7 @@ void CModelX::SkipNode() {
 CModelXFrame::CModelXFrame(CModelX* model)
 	: mpName(nullptr)
 	, mIndex(0)
+	, mpMesh(nullptr)
 {
 	mIndex = model->mFrame.size();
 	model->mFrame.push_back(this);
@@ -125,6 +174,10 @@ CModelXFrame::CModelXFrame(CModelX* model)
 					mTransformMatrix.M()[i] = atof(model->GetToken());
 				}
 				model->GetToken(); // }
+			}
+			else if (strcmp(model->mToken, "Mesh") == 0) {
+				mpMesh = new CMesh();
+				mpMesh->Init(model);
 			}
 			else {
 				model->SkipNode();
