@@ -22,6 +22,15 @@ void CMesh::Init(CModelX* model)
 		mpVertex[i].Y(atof(model->GetToken()));
 		mpVertex[i].Z(atof(model->GetToken()));
 	}
+	mFaceNum = atoi(model->GetToken());
+	mpVertexIndex = new int[mFaceNum * 3];
+	for (int i = 0; i < mFaceNum * 3; i += 3) {
+		model->GetToken();
+		mpVertexIndex[i] = atoi(model->GetToken());
+		mpVertexIndex[i + 1] = atoi(model->GetToken());
+		mpVertexIndex[i + 2] = atoi(model->GetToken());
+	}
+
 #ifdef _DEBUG
 	printf("VertexNum:%d\n", mVertexNum);
 
@@ -31,17 +40,28 @@ void CMesh::Init(CModelX* model)
 			mpVertex[i].Y(),
 			mpVertex[i].Z());
 	}
+	printf("FaceNum:%d\n", mFaceNum);
+
+	for (int i = 0; i < mFaceNum * 3; i += 3) {
+		printf("%d %d %d\n",
+			mpVertexIndex[i],
+			mpVertexIndex[i + 1],
+			mpVertexIndex[i + 2]);
+	}
 #endif
 }
 
 CMesh::~CMesh()
 {
 	SAFE_DELETE_ARRAY(mpVertex);
+	SAFE_DELETE_ARRAY(mpVertexIndex);
 }
 
 CMesh::CMesh()
 	: mVertexNum(0)
 	, mpVertex(nullptr)
+	, mFaceNum(0)
+	, mpVertexIndex(nullptr)
 {
 }
 
