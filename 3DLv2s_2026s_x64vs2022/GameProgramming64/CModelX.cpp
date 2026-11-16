@@ -12,7 +12,7 @@ void CMesh::Init(CModelX* model)
 	if (!strchr(model->Token(), '{')) {
 		model->GetToken();  //{
 	}
-
+	//頂点数の取得
 	mVertexNum = atoi(model->GetToken());
 
 	mpVertex = new CVector[mVertexNum];
@@ -22,6 +22,7 @@ void CMesh::Init(CModelX* model)
 		mpVertex[i].Y(atof(model->GetToken()));
 		mpVertex[i].Z(atof(model->GetToken()));
 	}
+	//画数読み込み
 	mFaceNum = atoi(model->GetToken());
 	mpVertexIndex = new int[mFaceNum * 3];
 	for (int i = 0; i < mFaceNum * 3; i += 3) {
@@ -30,6 +31,37 @@ void CMesh::Init(CModelX* model)
 		mpVertexIndex[i + 1] = atoi(model->GetToken());
 		mpVertexIndex[i + 2] = atoi(model->GetToken());
 	}
+	model->GetToken();	//MeshNormals
+	if (strcmp(model->Token(), "MeshNormals") == 0) {
+		model->GetToken();	// {
+		//法線データ数を取得
+		mNormalNum = atoi(model->GetToken());
+		//法線のデータを配列に取り込む
+		CVector* pNormal = new CVector[mNormalNum];
+		for (int i = 0; i < mNormalNum; i++) {
+			pNormal[i].X(atof(model->GetToken()));
+			pNormal[i].Y(atof(model->GetToken()));
+			pNormal[i].Z(atof(model->GetToken()));
+		}
+		//法線数=面数×３
+		mNormalNum = atoi(model->GetToken()) * 3; //FaceNum
+		int ni;
+		//頂点毎に法線データを設定する
+		mpNormal = new CVector[mNormalNum];
+		for (int i = 0; i < mNormalNum; i += 3) {
+			model->GetToken(); // 3
+			ni = atoi(model->GetToken());
+			mpNormal[i] = pNormal[ni];
+
+			ni = atoi(model->GetToken());
+			mpNormal[i + 1] = pNormal[ni];
+
+			ni = atoi(model->GetToken());
+			mpNormal[i + 2] = pNormal[ni];
+		}
+		delete[] pNormal;
+		model->GetToken();	// }
+	} // End of MeshNormals
 
 #ifdef _DEBUG
 	printf("VertexNum:%d\n", mVertexNum);
@@ -49,12 +81,24 @@ void CMesh::Init(CModelX* model)
 			mpVertexIndex[i + 2]);
 	}
 #endif
+
+#ifdef _DEBUG
+	printf("NormalNum:%d\n", mNormalNum);
+
+	for (int i = 0; i < mNormalNum; i++) {
+		printf("%f %f %f\n",
+			mpNormal[i].X(),
+			mpNormal[i].Y(),
+			mpNormal[i].Z());
+	}
+#endif
 }
 
 CMesh::~CMesh()
 {
 	SAFE_DELETE_ARRAY(mpVertex);
 	SAFE_DELETE_ARRAY(mpVertexIndex);
+	SAFE_DELETE_ARRAY(mpNormal);
 }
 
 CMesh::CMesh()
@@ -62,6 +106,8 @@ CMesh::CMesh()
 	, mpVertex(nullptr)
 	, mFaceNum(0)
 	, mpVertexIndex(nullptr)
+	, mNormalNum(0)
+	, mpNormal(nullptr)
 {
 }
 
