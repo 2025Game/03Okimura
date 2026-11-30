@@ -15,6 +15,7 @@ class CModelXFrame;
 
 class CMesh {
 public:
+	void Render();
 	//コンストラクタ
 	CMesh();
 	//デストラクタ
@@ -33,6 +34,7 @@ private:
 class CModelXFrame {
 	friend CModelX;
 public:
+	void Render();
 	CModelXFrame(CModelX* model);
 	~CModelXFrame();
 private:
@@ -46,6 +48,7 @@ private:
 class CModelX {
 	friend CModelXFrame;
 public:
+	void Render();
 	char* Token();
 	void SkipNode();
 	char* GetToken();
