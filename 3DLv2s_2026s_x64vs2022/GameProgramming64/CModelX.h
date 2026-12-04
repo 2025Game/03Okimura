@@ -4,11 +4,13 @@
 #include <vector>
 #include "CMatrix.h"
 #include "CVector.h"
+#include "CMaterial.h"
 
 #define MODEL_FILE "res\\sample.blend.x"
 
 #define SAFE_DELETE_ARRAY(a){if(a)delete[]a;a=nullptr;}
 
+class CMaterial;
 class CMesh;
 class CModelX;
 class CModelXFrame;
@@ -23,6 +25,10 @@ public:
 	//読み込み処理
 	void Init(CModelX* model);
 private:
+	int mMaterialNum;	//マテリアル数
+	int mMaterialIndexNum;//マテリアル番号数（面数）
+	int* mpMaterialIndex;	  //マテリアル番号
+	std::vector<CMaterial*> mMaterial;//マテリアルデータ
 	int mNormalNum;	//法線数
 	CVector* mpNormal;//法線ベクトル
 	int mFaceNum;       // 面数
@@ -48,6 +54,7 @@ private:
 class CModelX {
 	friend CModelXFrame;
 public:
+	bool EOT(); // トークンが無くなったらtrue
 	void Render();
 	char* Token();
 	void SkipNode();
