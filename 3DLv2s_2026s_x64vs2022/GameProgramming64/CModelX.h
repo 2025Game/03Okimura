@@ -14,6 +14,24 @@ class CMaterial;
 class CMesh;
 class CModelX;
 class CModelXFrame;
+class CSkinWeights;
+
+class CSkinWeights {
+	friend CModelX;
+	friend CMesh;
+public:
+	CSkinWeights(CModelX* model);
+	~CSkinWeights();
+	const int& FrameIndex();
+	const CMatrix& Offset();
+private:
+	char* mpFrameName;	//フレーム名
+	int mFrameIndex;	//フレーム番号
+	int mIndexNum;	//頂点番号数
+	int* mpIndex;	//頂点番号配列
+	float* mpWeight;	//頂点ウェイト配列
+	CMatrix mOffset;	//オフセットマトリックス
+};
 
 class CMesh {
 public:
@@ -25,6 +43,7 @@ public:
 	//読み込み処理
 	void Init(CModelX* model);
 private:
+	std::vector<CSkinWeights*> mSkinWeights;//スキンウェイト
 	int mMaterialNum;	//マテリアル数
 	int mMaterialIndexNum;//マテリアル番号数（面数）
 	int* mpMaterialIndex;	  //マテリアル番号

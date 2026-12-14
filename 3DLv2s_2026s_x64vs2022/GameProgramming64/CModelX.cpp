@@ -125,6 +125,15 @@ void CMesh::Init(CModelX* model)
 			}
 			model->GetToken();	// } //End of MeshMaterialList
 		} //End of MeshMaterialList
+		//SkinWeightsのとき
+		else if (strcmp(model->Token(), "SkinWeights") == 0) {
+			//CSkinWeightsクラスのインスタンスを作成し、配列に追加
+			mSkinWeights.push_back(new CSkinWeights(model));
+		}
+		else {
+			//以外のノードは読み飛ばし
+			model->SkipNode();
+		}
 	}
 #ifdef _DEBUG
 	printf("VertexNum:%d\n", mVertexNum);
@@ -157,12 +166,78 @@ void CMesh::Init(CModelX* model)
 #endif
 }
 
+CSkinWeights::~CSkinWeights()
+{
+	SAFE_DELETE_ARRAY(mpFrameName);
+	SAFE_DELETE_ARRAY(mpIndex);
+	SAFE_DELETE_ARRAY(mpWeight);
+}
+
+CSkinWeights::CSkinWeights(CModelX* model)
+	: mpFrameName(nullptr)
+	, mFrameIndex(0)
+	, mIndexNum(0)
+	, mpIndex(nullptr)
+	, mpWeight(nullptr)
+{
+	model->GetToken();	// {
+	model->GetToken();	// FrameName
+	//フレーム名エリア確保、設定
+	mpFrameName = new char[strlen(model->Token()) + 1];
+	strcpy(mpFrameName, model->Token());
+	//頂点番号数取得
+	mIndexNum = atoi(model->GetToken());
+	//頂点番号数が0を超える
+	if (mIndexNum > 0) {
+		//頂点番号と頂点ウェイトのエリア確保
+		mpIndex = new int[mIndexNum];
+		mpWeight = new float[mIndexNum];
+		//頂点番号取得
+		for (int i = 0; i < mIndexNum; i++)
+			mpIndex[i] = atoi(model->GetToken());
+		//頂点ウェイト取得
+		for (int i = 0; i < mIndexNum; i++)
+			mpWeight[i] = atof(model->GetToken());
+	}
+	//オフセット行列取得
+	for (int i = 0; i < 16; i++) {
+		mOffset.M()[i] = atof(model->GetToken());
+	}
+	model->GetToken();	// }
+#ifdef _DEBUG
+	// SkinWeightsのフレーム名を表示
+	printf("SkinWeights %s\n", mpFrameName);
+
+	// 頂点番号と頂点ウェイトを表示
+	for (int i = 0; i < mIndexNum; i++) {
+		printf(" %d %f\n", mpIndex[i], mpWeight[i]);
+	}
+
+	// オフセット行列を表示
+	for (int i = 0; i < 16; i++) {
+		printf("%f ", mOffset.M()[i]);
+
+		if (i % 4 == 3) {
+			printf("\n");
+		}
+	}
+#endif
+}
+
+
+
+
+
 CMesh::~CMesh()
 {
 	SAFE_DELETE_ARRAY(mpVertex);
 	SAFE_DELETE_ARRAY(mpVertexIndex);
 	SAFE_DELETE_ARRAY(mpNormal);
 	SAFE_DELETE_ARRAY(mpMaterialIndex);
+	for (size_t i = 0; i < mSkinWeights.size(); i++)
+	{
+		delete mSkinWeights[i];
+	}
 }
 
 CMesh::CMesh()
